@@ -1,0 +1,51 @@
+# Documentation
+DOCKER_GUIDE.md
+DOCKER_QUICKSTART.md
+
+# Test files
+test_answers_model.py
+test_video_model.py
+quick_test.py
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Video model output and temp files
+video_feedback_model/output/
+video_feedback_model/temp/
+video_feedback_model/logs/
+video_feedback_model/*.mp4
+video_feedback_model/*.avi
+video_feedback_model/*.mov
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Large model files (too big for GitHub, include in Docker instead)
+answers_feedback_model/adapter_model.safetensors
+answers_feedback_model/final_model/*.safetensors
+video_feedback_model/pipeline/models/*.pth
+video_feedback_model/*.pth

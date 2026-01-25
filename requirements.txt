@@ -1,0 +1,31 @@
+# FastAPI and Server
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# Core ML Libraries
+torch>=2.0.0
+torchvision>=0.15.0
+transformers>=4.35.0
+peft>=0.6.0
+bitsandbytes>=0.41.0
+
+# Video Processing
+timm>=1.0.0
+mediapipe==0.10.14
+opencv-python-headless>=4.8.0
+pillow>=10.0.0
+
+# Data Science
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.14.0
+
+# Configuration & Utilities
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+pyyaml>=6.0
+tqdm>=4.65.0
+

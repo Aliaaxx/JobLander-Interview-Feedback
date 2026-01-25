@@ -1,0 +1,75 @@
+video:
+  fps: 2  # Frames per second for extraction
+  face_detection_confidence: 0.7
+  min_face_size: 50
+  frame_resize_width: 640  # Resize frames for faster processing
+
+models:
+  poster:
+    # IMPORTANT: Update these paths to match your model file locations
+    # Option 1: Place models in video_feedback_model/pipeline/models/
+    # Option 2: Use absolute paths to your model files
+    checkpoint_path: "models/best_model.pth"  # Trained POSTER V2 model - VERIFY THIS PATH
+    ir50_path: "models/ir50.pth"  # IR50 pretrained weights - VERIFY THIS PATH
+    mobilefacenet_path: "models/mobilefacenet_model_best.pth.tar"  # MobileFaceNet pretrained weights - VERIFY THIS PATH
+    device: "cuda"  # or "cpu" - Change to "cpu" if no GPU available
+  
+  audio:
+    # Audio emotion model (exists at video_feedback_model/audio_em_model.pth)
+    checkpoint_path: "../audio_em_model.pth"
+    device: "cuda"  # or "cpu"
+
+metrics:
+  confidence:
+    weights:
+      Happiness: 1.0
+      Surprise: 0.8
+      Neutral: 0.6
+      Sadness: -0.5
+      Fear: -0.8
+      Anger: -0.7
+      Disgust: -0.6
+  
+  engagement:
+    variety_weight: 0.7
+    switches_weight: 0.3
+  
+  stress:
+    weights:
+      Fear: 0.4
+      Anger: 0.35
+      Disgust: 0.25
+    stress_threshold: 50.0  # Threshold for stress peaks
+  
+  authenticity:
+    eye_involvement_weight: 0.7
+    duration_weight: 0.3
+    natural_smile_min_seconds: 1.0
+    natural_smile_max_seconds: 3.0
+
+feedback:
+  thresholds:
+    confidence: 60
+    engagement: 50
+    stress: 40
+    authenticity: 65
+
+paths:
+  # Updated paths for FastAPI integration
+  # Use relative paths from the root project directory
+  output_reports: "./video_feedback_model/output/reports"
+  temp_uploads: "./video_feedback_model/temp"  # For uploaded video files
+  models_dir: "./video_feedback_model/pipeline/models"  # Model files location
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./video_feedback_model/logs/pipeline.log"  # Log file path
+
+# FastAPI specific settings
+api:
+  max_file_size_mb: 100  # Maximum video file size
+  max_video_duration_sec: 600  # Maximum video duration (10 minutes)
+  allowed_formats: ["mp4", "avi", "mov", "mkv", "webm"]
+  cleanup_temp_files: true  # Auto-delete uploaded files after processing
+

@@ -1,0 +1,8 @@
+# This directory contains the model weight files:
+# - best_model.pth (POSTER V2 trained weights)
+# - ir50.pth (IR50 backbone weights)
+# - mobilefacenet_model_best.pth.tar (MobileFaceNet weights)
+#
+# These files are large and should be downloaded separately.
+# See VIDEO_MODEL_SETUP_REFERENCE.txt for details.
+

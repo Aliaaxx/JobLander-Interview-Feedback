@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.cursor/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Documentation and test files
+*.md
+test_*.py
+quick_test.py
+validate.py
+*_REFERENCE.txt
+
+# Large test files (but keep model weights)
+video_feedback_model/test_video.mp4
+video_feedback_model/job-interview-i-want-to-learn-esl.mp4
+video_feedback_model/output/
+
+# Temp and logs
+video_feedback_model/temp/
+video_feedback_model/logs/
+*.tmp
+
+# Keep only necessary model files
+!answers_feedback_model/final_model/
+!video_feedback_model/pipeline/models/
+
