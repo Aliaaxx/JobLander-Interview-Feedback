@@ -21,8 +21,7 @@ COPY requirements.txt .
 
 # Install Python dependencies
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt && \
-    pip install --no-cache-dir kernels>=0.11.1
+    pip install --no-cache-dir -r requirements.txt
 
 # Copy the application code
 COPY app.py .
@@ -40,8 +39,8 @@ ENV DEVICE=cpu
 EXPOSE 8001
 
 # Health check (using curl instead of requests module)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=180s --retries=3 \
     CMD curl -f http://localhost:8001/health || exit 1
 
 # Command to run the application
-CMD ["python", "app.py"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8001"]
