@@ -434,6 +434,6 @@ if __name__ == "__main__":
         "app:app",
         host="0.0.0.0",
         port=8001,
-        reload=True  # Auto-reload on code changes during development
+        reload=False  # Auto-reload on code changes during development
     )
 
