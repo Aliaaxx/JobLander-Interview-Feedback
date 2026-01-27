@@ -2,6 +2,7 @@
 FastAPI Application - JobLander Interview Feedback
 Endpoints for both answers and video feedback models
 """
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel
@@ -9,12 +10,6 @@ from typing import Optional, Dict, Any, List
 import uvicorn
 import os
 from pathlib import Path
-
-app = FastAPI(
-    title="JobLander Interview Feedback API",
-    description="AI-powered interview feedback system",
-    version="1.0.0"
-)
 
 # TESTING MODE - Read from environment variable (defaults to False for production)
 TESTING_MODE = os.getenv("TESTING_MODE", "false").lower() == "true"
@@ -54,81 +49,96 @@ class BatchAnswerResponse(BaseModel):
     total_graded: int
 
 # ============================================================================
-# STARTUP/SHUTDOWN EVENTS
+# LIFESPAN (STARTUP / SHUTDOWN)
 # ============================================================================
 
-@app.on_event("startup")
-async def load_models():
-    """Load models at startup"""
+async def _load_models():
+    """Load models at startup (called from lifespan)."""
     global answers_model, answers_tokenizer, video_model_available, video_classifier, global_video_config
-    
+
     print("=" * 60)
     print("LOADING MODELS...")
     print("=" * 60)
-    
+
     if TESTING_MODE:
         print("\n[TESTING MODE] Skipping model loading - using mock responses")
         print("\n" + "=" * 60)
         print("READY TO SERVE REQUESTS (TESTING MODE)")
         print("=" * 60)
         return
-    
+
     # Load answers model
     try:
         import sys
         from pathlib import Path
         sys.path.insert(0, str(Path("answers_feedback_model").absolute()))
-        
+
         from model_loader import load_model
-        
+
         print("\n1. Loading Answers Model (this may take 30-60 seconds)...")
         answers_model, answers_tokenizer = load_model()  # Returns tuple (model, tokenizer)
         print("[OK] Answers model loaded successfully")
     except Exception as e:
         print(f"[WARNING] Could not load answers model: {e}")
         print("  Answers endpoints will not be available")
-    
+
     # Load video model
     try:
         import sys
         import yaml
         from pathlib import Path
-        
+
         print("\n2. Loading Video Model (this may take 20-30 seconds)...")
-        
+
         # Add pipeline to path
         pipeline_path = Path("video_feedback_model/pipeline")
         sys.path.insert(0, str(pipeline_path))
-        
+
         # Load config
         config_path = pipeline_path / "config" / "config.yaml"
         with open(config_path) as f:
             video_config = yaml.safe_load(f)
-        
+
         # Update paths to absolute
         base_dir = pipeline_path.absolute()
         video_config['models']['poster']['checkpoint_path'] = str(base_dir / "models" / "best_model.pth")
         video_config['models']['poster']['ir50_path'] = str(base_dir / "models" / "ir50.pth")
         video_config['models']['poster']['mobilefacenet_path'] = str(base_dir / "models" / "mobilefacenet_model_best.pth.tar")
         video_config['models']['poster']['device'] = 'cpu'  # Use CPU for now
-        
+
         # Load POSTER classifier
         from src.facial_analysis.poster_classifier import PosterClassifier
         video_classifier = PosterClassifier(video_config)
         global_video_config = video_config  # Store config for use in endpoint
-        
+
         video_model_available = True
         print("[OK] Video model loaded successfully")
-        
+
     except Exception as e:
         print(f"[WARNING] Could not load video model: {e}")
         print("  Video endpoints will not be available")
         import traceback
         traceback.print_exc()
-    
+
     print("\n" + "=" * 60)
     print("READY TO SERVE REQUESTS")
     print("=" * 60)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan context: load models on startup."""
+    await _load_models()
+    yield
+    # Shutdown: nothing to tear down
+
+
+app = FastAPI(
+    title="JobLander Interview Feedback API",
+    description="AI-powered interview feedback system",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 # ============================================================================
 # HEALTH CHECK

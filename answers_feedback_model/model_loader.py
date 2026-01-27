@@ -42,12 +42,15 @@ class ModelLoader:
             else:
                 device = "cpu"
                 logger.warning("No GPU detected. Disabling quantization for CPU inference.")
-                # Disable quantization on CPU as it requires GPU
                 self.config.model.use_4bit = False
             return device
-        
-        # Otherwise, use the specified device
-        return self.config.device
+
+        # Explicit device
+        device = self.config.device
+        if device.lower() == "cpu":
+            logger.warning("CPU device specified. Disabling 4-bit quantization (requires GPU).")
+            self.config.model.use_4bit = False
+        return device
     
     def _create_quantization_config(self) -> Optional[BitsAndBytesConfig]:
         """Create BitsAndBytes quantization configuration"""

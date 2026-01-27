@@ -34,6 +34,7 @@ ENV PYTHONPATH=/app:/app/answers_feedback_model:/app/video_feedback_model/pipeli
 # Environment variables (can be overridden at runtime)
 ENV TESTING_MODE=false
 ENV DEVICE=cpu
+ENV USE_4BIT=false
 
 # Expose the port the app runs on
 EXPOSE 8001
